@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Giao dịch định kỳ{% endblock %}
+{% block page_title %}Giao dịch định kỳ{% endblock %}
+{% block page_subtitle %}
+<div class="text-muted small">Mẫu thu/chi lặp lại hằng tháng như tiền nhà, internet, lương…</div>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <form method="post" action="{{ url_for('recurring.run') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-outline-primary" type="submit">
+      <i class="bi bi-arrow-repeat me-1"></i>Sinh giao dịch đến hạn
+    </button>
+  </form>
+  <a class="btn btn-primary" href="{{ url_for('recurring.create') }}">
+    <i class="bi bi-plus-lg me-1"></i>Thêm mẫu định kỳ
+  </a>
+</div>
+
+<div class="alert alert-light border small">
+  <i class="bi bi-info-circle me-1"></i>
+  Hệ thống tự kiểm tra và sinh giao dịch khi bạn mở Tổng quan hoặc trang này.
+  Ngày sinh giới hạn 1–28 để tháng 2 luôn hợp lệ; mỗi kỳ chỉ sinh đúng một lần.
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Mẫu</th>
+          <th>Danh mục</th>
+          <th class="text-end">Số tiền</th>
+          <th>Lịch</th>
+          <th>Kỳ gần nhất</th>
+          <th>Kỳ tới</th>
+          <th class="text-end">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          {% set rule = row.rule %}
+          <tr class="{{ 'text-muted' if not rule.is_active }}">
+            <td>
+              <div class="fw-semibold">{{ rule.note or ('Mẫu #' ~ rule.id) }}</div>
+              <div class="small">
+                {% if rule.is_active %}
+                  <span class="badge text-bg-success">Đang bật</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">Đã tắt</span>
+                {% endif %}
+              </div>
+            </td>
+            <td class="text-nowrap">
+              <span class="cat-dot" style="background: {{ rule.category.color }}"></span>
+              {{ rule.category.name }}
+            </td>
+            <td class="text-end fw-semibold text-nowrap {{ 'text-success' if rule.type == 'income' else 'text-danger' }}">
+              {{ '+' if rule.type == 'income' else '-' }}{{ rule.amount|vnd }}
+            </td>
+            <td class="small text-nowrap">
+              Ngày {{ rule.day_of_month }} hằng tháng<br>
+              <span class="text-muted">
+                {{ rule.start_date.strftime('%d/%m/%Y') }}
+                {% if rule.end_date %} → {{ rule.end_date.strftime('%d/%m/%Y') }}{% endif %}
+              </span>
+            </td>
+            <td class="small text-nowrap">
+              {{ rule.last_run.strftime('%d/%m/%Y') if rule.last_run else '—' }}
+            </td>
+            <td class="small text-nowrap">
+              {{ row.next_due.strftime('%d/%m/%Y') if row.next_due else '—' }}
+            </td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('recurring.edit', rule_id=rule.id) }}">Sửa</a>
+              <form method="post" action="{{ url_for('recurring.delete', rule_id=rule.id) }}" class="d-inline"
+                    onsubmit="return confirm('Xoá mẫu định kỳ này? Các giao dịch đã sinh vẫn được giữ.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger" type="submit">Xoá</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7">
+              <div class="empty-state">
+                <i class="bi bi-arrow-repeat fs-1 text-secondary"></i>
+                <p class="fw-semibold mb-1 mt-3">Chưa có mẫu giao dịch định kỳ</p>
+                <p class="text-muted small mb-0">Thêm tiền nhà, internet, lương… để không phải nhập tay mỗi tháng.</p>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

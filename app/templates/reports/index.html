@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}Báo cáo{% endblock %}
+{% block page_title %}Báo cáo thu chi{% endblock %}
+{% block page_subtitle %}
+<div class="text-muted small">{{ from_date.strftime('%d/%m/%Y') }} → {{ to_date.strftime('%d/%m/%Y') }}</div>
+{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-6 col-lg-3">
+        <label class="form-label small fw-semibold" for="from">Từ ngày</label>
+        <input class="form-control" type="date" id="from" name="from" value="{{ from_date.isoformat() }}">
+      </div>
+      <div class="col-6 col-lg-3">
+        <label class="form-label small fw-semibold" for="to">Đến ngày</label>
+        <input class="form-control" type="date" id="to" name="to" value="{{ to_date.isoformat() }}">
+      </div>
+      <div class="col-12 col-lg-3">
+        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search me-1"></i>Xem báo cáo</button>
+      </div>
+      <div class="col-12 col-lg-3 text-lg-end">
+        <a class="btn btn-outline-success" href="{{ export_url }}">
+          <i class="bi bi-file-earmark-excel me-1"></i>Xuất Excel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="kpi-label">Tổng thu</div>
+        <div class="kpi-value fs-4 text-success">{{ summary.income|vnd }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="kpi-label">Tổng chi</div>
+        <div class="kpi-value fs-4 text-danger">{{ summary.expense|vnd }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="kpi-label">Chênh lệch</div>
+        <div class="kpi-value fs-4">{{ summary.balance|vnd }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="kpi-label">Tỷ lệ tiết kiệm</div>
+        <div class="kpi-value fs-4">{{ '%.1f'|format(summary.saving_rate) }}%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6 fw-bold mb-3">Thu / chi 12 tháng gần nhất</h2>
+        <div style="height: 280px; position: relative">
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6 fw-bold mb-3">Theo danh mục</h2>
+        <div style="height: 280px; position: relative">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6 fw-bold mb-3">Xu hướng theo ngày</h2>
+        <div style="height: 280px; position: relative">
+          <canvas id="dailyChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm mt-3">
+  <div class="card-body">
+    <h2 class="h6 fw-bold mb-3">Tổng hợp theo danh mục chi tiêu</h2>
+    {% if rows %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Danh mục</th>
+              <th class="text-end">Số giao dịch</th>
+              <th class="text-end">Tổng tiền</th>
+              <th style="min-width: 180px">Tỷ trọng</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td class="text-nowrap">
+                  <span class="cat-dot" style="background: {{ row.color }}"></span>{{ row.name }}
+                </td>
+                <td class="text-end">{{ row.count }}</td>
+                <td class="text-end text-nowrap fw-semibold">{{ row.total|vnd }}</td>
+                <td>
+                  <div class="progress" style="height: 8px">
+                    <div class="progress-bar" role="progressbar"
+                         style="width: {{ row.share }}%; background-color: {{ row.color }}"></div>
+                  </div>
+                  <div class="small text-muted mt-1">{{ '%.1f'|format(row.share) }}%</div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state py-4">
+        <i class="bi bi-bar-chart fs-1 text-secondary"></i>
+        <p class="fw-semibold mb-1 mt-3">Chưa có dữ liệu trong khoảng thời gian này</p>
+        <p class="text-muted small mb-0">Thử chọn khoảng ngày khác hoặc thêm giao dịch.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  (function () {
+    const urls = {{ api_urls|tojson }};
+    const VND = new Intl.NumberFormat('vi-VN');
+    const money = function (value) { return VND.format(Math.round(value)) + ' ₫'; };
+
+    const axisMoney = {
+      ticks: {
+        callback: function (value) {
+          if (Math.abs(value) >= 1000000) return (value / 1000000).toFixed(1).replace('.0', '') + ' tr';
+          if (Math.abs(value) >= 1000) return (value / 1000).toFixed(0) + ' k';
+          return value;
+        }
+      }
+    };
+
+    async function load(url) {
+      const response = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    }
+
+    function placeholder(canvasId, message) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const holder = canvas.parentElement;
+      holder.innerHTML = '<div class="empty-state py-4"><p class="text-muted small mb-0">' + message + '</p></div>';
+    }
+
+    load(urls.monthly).then(function (data) {
+      new Chart(document.getElementById('monthlyChart'), {
+        type: 'bar',
+        data: {
+          labels: data.labels,
+          datasets: [
+            { label: 'Thu nhập', data: data.income, backgroundColor: '#37b24d', borderRadius: 4 },
+            { label: 'Chi tiêu', data: data.expense, backgroundColor: '#f03e3e', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + ': ' + money(ctx.parsed.y); } } } },
+          scales: { y: axisMoney, x: { grid: { display: false } } }
+        }
+      });
+    }).catch(function () { placeholder('monthlyChart', 'Không tải được dữ liệu biểu đồ.'); });
+
+    load(urls.by_category).then(function (data) {
+      if (!data.labels.length) { placeholder('categoryChart', 'Chưa có chi tiêu trong khoảng này.'); return; }
+      new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: {
+          labels: data.labels,
+          datasets: [{ data: data.values, backgroundColor: data.colors, borderWidth: 2, borderColor: '#fff' }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '58%',
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+            tooltip: { callbacks: { label: function (ctx) { return ctx.label + ': ' + money(ctx.parsed); } } }
+          }
+        }
+      });
+    }).catch(function () { placeholder('categoryChart', 'Không tải được dữ liệu biểu đồ.'); });
+
+    load(urls.daily).then(function (data) {
+      new Chart(document.getElementById('dailyChart'), {
+        type: 'line',
+        data: {
+          labels: data.labels,
+          datasets: [
+            { label: 'Thu', data: data.income, borderColor: '#37b24d', backgroundColor: 'rgba(55,178,77,.12)', fill: true, tension: .32, pointRadius: 0 },
+            { label: 'Chi', data: data.expense, borderColor: '#f03e3e', backgroundColor: 'rgba(240,62,62,.10)', fill: true, tension: .32, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { boxWidth: 10, font: { size: 11 } } }, tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + ': ' + money(ctx.parsed.y); } } } },
+          scales: { y: axisMoney, x: { ticks: { maxTicksLimit: 6 }, grid: { display: false } } }
+        }
+      });
+    }).catch(function () { placeholder('dailyChart', 'Không tải được dữ liệu biểu đồ.'); });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Ngân sách{% endblock %}
+{% block page_title %}Ngân sách{% endblock %}
+{% block page_subtitle %}
+<div class="text-muted small">Theo dõi hạn mức chi tiêu tháng {{ period }}</div>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-end mb-3">
+  <form method="get" class="d-flex align-items-end gap-2">
+    <div>
+      <label class="form-label small fw-semibold" for="period">Tháng</label>
+      <input class="form-control" type="month" id="period" name="period" value="{{ period }}">
+    </div>
+    <button class="btn btn-outline-primary" type="submit">Xem</button>
+  </form>
+  <a class="btn btn-primary" href="{{ url_for('budgets.create', period=period) }}">
+    <i class="bi bi-plus-lg me-1"></i>Đặt ngân sách
+  </a>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="kpi-label">Tổng hạn mức</div>
+        <div class="kpi-value fs-4">{{ total_limit|vnd }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="kpi-label">Đã chi trong tháng</div>
+        <div class="kpi-value fs-4 text-danger">{{ total_spent|vnd }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="kpi-label">Còn lại theo hạn mức</div>
+        <div class="kpi-value fs-4">{{ (total_limit - total_spent)|vnd }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="kpi-label">Số ngân sách</div>
+        <div class="kpi-value fs-4">{{ rows|length }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if warnings %}
+  <div class="alert alert-warning d-flex gap-2">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <div>
+      <strong>Có {{ warnings|length }} ngân sách đã dùng từ 80% trở lên.</strong>
+      Kiểm tra các danh mục
+      {% for row in warnings %}{{ row.budget.category.name if row.budget.category else 'Ngân sách tổng' }}{% if not loop.last %}, {% endif %}{% endfor %}.
+    </div>
+  </div>
+{% endif %}
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Danh mục</th>
+          <th class="text-end">Hạn mức</th>
+          <th class="text-end">Đã chi</th>
+          <th style="min-width: 220px">Tiến độ</th>
+          <th class="text-end">Còn lại</th>
+          <th class="text-end">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          {% set budget = row.budget %}
+          <tr>
+            <td class="text-nowrap">
+              {% if budget.category %}
+                <span class="cat-dot" style="background: {{ budget.category.color }}"></span>
+                <i class="bi {{ budget.category.icon }} me-1 text-secondary"></i>{{ budget.category.name }}
+              {% else %}
+                <span class="cat-dot" style="background: #2f6fed"></span>
+                <i class="bi bi-wallet2 me-1 text-secondary"></i>Ngân sách tổng
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap">{{ budget.amount_limit|vnd }}</td>
+            <td class="text-end text-nowrap">{{ row.spent|vnd }}</td>
+            <td>
+              <div class="progress" style="height: 9px">
+                <div class="progress-bar bg-{{ row.level }}" role="progressbar"
+                     style="width: {{ row.bar_percent }}%"
+                     aria-valuenow="{{ row.bar_percent|round(0) }}" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+              <div class="small mt-1 text-{{ row.level }}">{{ '%.0f'|format(row.percent) }}%
+                {% if row.percent >= 100 %}· đã vượt hạn mức
+                {% elif row.percent >= 80 %}· sắp vượt
+                {% endif %}
+              </div>
+            </td>
+            <td class="text-end text-nowrap {{ 'text-danger' if row.remaining < 0 else '' }}">{{ row.remaining|vnd }}</td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('budgets.edit', budget_id=budget.id) }}">Sửa</a>
+              <form method="post" action="{{ url_for('budgets.delete', budget_id=budget.id) }}" class="d-inline"
+                    onsubmit="return confirm('Xoá ngân sách này?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger" type="submit">Xoá</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <i class="bi bi-pie-chart fs-1 text-secondary"></i>
+                <p class="fw-semibold mb-1 mt-3">Chưa có ngân sách cho tháng {{ period }}</p>
+                <p class="text-muted small mb-2">Đặt hạn mức để theo dõi chi tiêu theo danh mục.</p>
+                <a class="btn btn-primary btn-sm" href="{{ url_for('budgets.create', period=period) }}">Đặt ngân sách đầu tiên</a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+# Render Blueprint: tạo Web Service và khai báo biến môi trường.
+# DATABASE_URL phải là URI MySQL (mysql://...), app tự đổi sang driver PyMySQL.
+# Tạo database MySQL ngoài Render (hoặc dùng MYSQL_* thay vì DATABASE_URL).
+services:
+  - type: web
+    name: btl-quan-ly-chi-tieu
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn "wsgi:app" --workers 2 --bind 0.0.0.0:$PORT --access-logfile -
+    preDeployCommand: flask --app wsgi db upgrade
+    healthCheckPath: /auth/login
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: FLASK_DEBUG
+        value: "0"

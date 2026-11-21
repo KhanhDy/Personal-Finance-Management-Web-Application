@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Tổng quan{% endblock %}
+{% block page_title %}Tổng quan{% endblock %}
+
+{% block page_subtitle %}
+<div class="text-muted small">Tháng {{ month_label }} · Xin chào {{ current_user.username }}, chúc bạn một ngày tốt lành.</div>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-end mb-3">
+  <a class="btn btn-primary" href="{{ url_for('transactions.create') }}">
+    <i class="bi bi-plus-lg me-1"></i>Thêm giao dịch
+  </a>
+</div>
+
+<div class="row g-3">
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="kpi-label">Thu nhập tháng này</div>
+        <div class="kpi-value text-success">{{ income|vnd }}</div>
+        <div class="kpi-note">Tổng các khoản thu</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="kpi-label">Chi tiêu tháng này</div>
+        <div class="kpi-value text-danger">{{ expense|vnd }}</div>
+        <div class="kpi-note">Tổng các khoản chi</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="kpi-label">Số dư</div>
+        <div class="kpi-value">{{ balance|vnd }}</div>
+        <div class="kpi-note">Thu − Chi</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="kpi-label">Giao dịch</div>
+        <div class="kpi-value">{{ transaction_count }}</div>
+        <div class="kpi-note">Trong tháng {{ month_label }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0">Giao dịch gần đây</h2>
+          <a class="small text-decoration-none" href="{{ url_for('transactions.index') }}">Xem tất cả →</a>
+        </div>
+        {% if recent_transactions %}
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Ngày</th>
+                  <th>Danh mục</th>
+                  <th>Ghi chú</th>
+                  <th class="text-end">Số tiền</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for transaction in recent_transactions %}
+                  <tr>
+                    <td class="text-nowrap small">{{ transaction.occurred_at.strftime('%d/%m/%Y') }}</td>
+                    <td class="text-nowrap">
+                      <span class="cat-dot" style="background: {{ transaction.category.color }}"></span>{{ transaction.category.name }}
+                    </td>
+                    <td class="text-muted small">{{ transaction.note or '—' }}</td>
+                    <td class="text-end fw-semibold text-nowrap {{ 'text-success' if transaction.type == 'income' else 'text-danger' }}">
+                      {{ '+' if transaction.type == 'income' else '-' }}{{ transaction.amount|vnd }}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <i class="bi bi-receipt fs-1 text-secondary"></i>
+            <p class="fw-semibold mb-1 mt-3">Chưa có giao dịch nào</p>
+            <p class="text-muted small mb-0">Bấm “Thêm giao dịch” để bắt đầu theo dõi chi tiêu.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6 fw-bold mb-3">Top chi tiêu tháng này</h2>
+        {% if top_categories %}
+          <ul class="list-unstyled mb-0">
+            {% for name, color, icon, total in top_categories %}
+              <li class="d-flex align-items-center gap-2 py-2 border-bottom">
+                <span class="cat-icon" style="width:30px;height:30px;font-size:13px;background: {{ color }}1a; color: {{ color }}">
+                  <i class="bi {{ icon }}"></i>
+                </span>
+                <span class="small flex-grow-1 text-truncate">{{ name }}</span>
+                <span class="small fw-semibold text-nowrap">{{ total|vnd }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted small mb-0">Chưa có chi tiêu trong tháng này.</p>
+        {% endif %}
+        <div class="alert alert-light border small mt-3 mb-0 py-2">
+          <i class="bi bi-bar-chart me-1"></i>
+          Xem chi tiết trong báo cáo và đặt hạn mức chi tiêu theo tháng.
+        </div>
+        <div class="d-flex gap-2 mt-2">
+          <a class="btn btn-sm btn-outline-primary flex-fill" href="{{ url_for('reports.index') }}">Xem báo cáo</a>
+          <a class="btn btn-sm btn-outline-secondary flex-fill" href="{{ url_for('budgets.index') }}">Ngân sách</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

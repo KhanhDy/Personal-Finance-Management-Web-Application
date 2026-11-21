@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Wireframe — BTL Quản lý chi tiêu cá nhân</title>
+<style>
+  :root{
+    --line:#c7ccd4; --soft:#e8ebf0; --soft2:#f3f5f8;
+    --muted:#8b929c; --ink:#2c333d; --accent:#2f6fed; --warn:#c98a00; --danger:#c0392b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#fff}
+  body{font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);font-size:14px;line-height:1.4}
+  .screen{width:1180px;background:#fff;padding:18px 22px 24px;border-bottom:8px solid #101418}
+  .wf-title{display:flex;align-items:center;gap:10px;font-size:13px;color:#6b7280;margin-bottom:10px;letter-spacing:.04em;text-transform:uppercase}
+  .wf-title b{color:#111;font-size:14px;letter-spacing:0}
+  .wf-title .tag{background:#111;color:#fff;border-radius:4px;padding:2px 7px;font-size:11px}
+  .layout{display:flex;gap:22px;align-items:stretch}
+  .canvas{flex:1 1 auto;min-width:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .notes{flex:0 0 272px;border-left:1px dashed var(--line);padding-left:18px;font-size:12.5px;color:#5b6470}
+  .notes h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#374151}
+  .notes ol{margin:0;padding-left:16px}
+  .notes li{margin-bottom:8px}
+  .notes code{background:#f1f3f6;border-radius:3px;padding:0 4px;font-size:11.5px;color:#374151}
+
+  /* browser chrome */
+  .chrome{display:flex;align-items:center;gap:6px;background:var(--soft2);border-bottom:1px solid var(--line);padding:8px 12px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#c3c9d2}
+  .url{flex:1;margin-left:10px;background:#fff;border:1px solid var(--line);border-radius:5px;padding:4px 9px;font-size:11.5px;color:var(--muted);font-family:Consolas,monospace}
+
+  /* primitives */
+  .ph{height:10px;border-radius:3px;background:var(--soft)}
+  .ph.dark{background:#b9c0c9}
+  .box{border:1px solid var(--line);border-radius:8px;background:#fff}
+  .pad{padding:14px}
+  .row{display:flex;gap:14px}
+  .grow{flex:1 1 auto;min-width:0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:6px;padding:8px 14px;font-size:13px;font-weight:600}
+  .btn.ghost{background:#fff;color:var(--accent)}
+  .btn.danger{background:#fff;color:var(--danger);border-color:#e3b1ab}
+  .input{display:flex;align-items:center;border:1px solid var(--line);border-radius:6px;background:#fff;height:36px;padding:0 10px;color:var(--muted);font-size:13px;gap:8px}
+  .input.area{height:64px;align-items:flex-start;padding-top:8px}
+  .label{font-size:12px;color:#4b5563;margin-bottom:5px;font-weight:600}
+  .chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;background:#fff;padding:3px 10px;font-size:12px;color:#4b5563}
+  .chip.on{background:#eaf0fe;border-color:#b9cdfb;color:var(--accent);font-weight:600}
+  .kpi{border:1px solid var(--line);border-radius:8px;padding:12px 14px;flex:1}
+  .kpi .lab{font-size:12px;color:#6b7280}
+  .kpi .val{font-size:20px;font-weight:700;margin-top:4px}
+  .kpi .val.pos{color:#1e7a45}.kpi .val.neg{color:var(--danger)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;background:var(--soft2);color:#4b5563;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);font-size:12px}
+  td{padding:8px 10px;border-bottom:1px solid #eceff3;color:#4b5563}
+  .right{text-align:right}
+  .muted{color:var(--muted)}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--soft);border:1px solid var(--line)}
+  .logo{width:34px;height:34px;border-radius:9px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+
+  /* app shell */
+  .app{display:flex;min-height:640px}
+  .side{width:200px;border-right:1px solid var(--line);padding:14px 10px;background:var(--soft2);display:flex;flex-direction:column;gap:4px}
+  .side .brand{display:flex;align-items:center;gap:9px;padding:4px 8px 14px}
+  .side .brand span{font-weight:700;font-size:13.5px;line-height:1.25}
+  .side .item{padding:9px 10px;border-radius:6px;color:#4b5563;font-size:13px;display:flex;gap:8px;align-items:center}
+  .side .item.on{background:#e3ebfd;color:var(--accent);font-weight:600}
+  .side .spacer{flex:1}
+  .main{flex:1;padding:16px 18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .topbar h3{margin:0;font-size:17px}
+  .topbar .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .userbox{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#4b5563}
+
+  /* charts */
+  .bars{display:flex;align-items:flex-end;gap:9px;height:128px;padding:6px 4px 0;border-bottom:1px solid var(--line)}
+  .bars .b{flex:1;background:#b9cdfb;border-radius:3px 3px 0 0}
+  .bars .b.exp{background:#9aa2ae}
+  .legend{display:flex;gap:14px;font-size:11.5px;color:#6b7280;margin-top:6px}
+  .sw{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:5px}
+  .donut{width:128px;height:128px;border-radius:50%;background:conic-gradient(#2f6fed 0 34%, #6b8fe8 34% 58%, #9db4ee 58% 74%, #c7d4f5 74% 88%, #e3e9f7 88% 100%);position:relative;margin:6px auto}
+  .donut:after{content:"";position:absolute;inset:26px;background:#fff;border-radius:50%}
+  .progress{height:9px;border-radius:999px;background:#eceff3;overflow:hidden}
+  .progress i{display:block;height:100%;background:#3f7ae0;border-radius:999px}
+  .progress i.warn{background:#d69a12}.progress i.full{background:#c0392b}
+  .notice{display:flex;align-items:center;gap:10px;border:1px solid #ecd9a7;background:#fff8e5;border-radius:8px;padding:9px 12px;font-size:12.5px;color:#7a5b00}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg span{padding:8px 16px;font-size:13px;color:#4b5563;background:#fff}
+  .seg span.on{background:#eaf0fe;color:var(--accent);font-weight:600}
+  .crumbs{font-size:12px;color:var(--muted);margin-bottom:2px}
+  .auth{display:flex;align-items:center;justify-content:center;background:var(--soft2);min-height:640px;padding:28px}
+  .authcard{width:430px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:26px 28px}
+  .err{font-size:11.5px;color:var(--danger);margin-top:4px}
+  .center{text-align:center}
+</style>
+</head>
+<body>
+
+<!-- ================= WF-01 LOGIN ================= -->
+<section class="screen" id="wf-login">
+  <div class="wf-title"><span class="tag">WF-01</span><b>Đăng nhập</b><span>/auth/login</span></div>
+  <div class="layout">
+    <div class="canvas">
+      <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">http://127.0.0.1:5000/auth/login</span></div>
+      <div class="auth">
+        <div class="authcard">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+            <div class="logo">₫</div>
+            <div><div style="font-weight:700;font-size:16px">Quản lý chi tiêu</div><div style="font-size:11.5px;color:var(--muted)">Personal Finance</div></div>
+          </div>
+          <div style="font-size:15px;font-weight:700;margin-bottom:2px">Đăng nhập</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Nhập tài khoản để tiếp tục</div>
+          <div class="label">Tên đăng nhập</div>
+          <div class="input">Tên đăng nhập</div>
+          <div class="label" style="margin-top:12px">Mật khẩu</div>
+          <div class="input">••••••••</div>
+          <div class="err">Tên đăng nhập hoặc mật khẩu không đúng.</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 16px;font-size:12px">
+            <span class="muted">☐ Ghi nhớ đăng nhập</span><span style="color:var(--accent)">Quên mật khẩu?</span>
+          </div>
+          <div class="btn" style="width:100%">Đăng nhập</div>
+          <div class="center" style="margin-top:14px;font-size:12.5px;color:#4b5563">Chưa có tài khoản? <span style="color:var(--accent);font-weight:600">Đăng ký</span></div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>Ghi chú</h4>
+      <ol>
+        <li>Form POST, có CSRF token; mật khẩu hiển thị dạng ẩn.</li>
+        <li>Lỗi hiển thị ngay dưới ô mật khẩu, không cho biết tài khoản có tồn tại.</li>
+        <li>Validate rỗng ở client + server.</li>
+        <li>Sau đăng nhập redirect <code>next</code> nếu hợp lệ, mặc định về <code>/</code>.</li>
+        <li>"Đăng ký" trỏ tới <code>/auth/register</code> (WF tương tự, bỏ checkbox).</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= WF-02 DASHBOARD ================= -->
+<section class="screen" id="wf-dashboard">
+  <div class="wf-title"><span class="tag">WF-02</span><b>Dashboard</b><span>/</span></div>
+  <div class="layout">
+    <div class="canvas">
+      <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">http://127.0.0.1:5000/</span></div>
+      <div class="app">
+        <nav class="side">
+          <div class="brand"><div class="logo">₫</div><span>Quản lý<br>chi tiêu</span></div>
+          <div class="item on">▦ Tổng quan</div>
+          <div class="item">⇄ Giao dịch</div>
+          <div class="item">🏷 Danh mục</div>
+          <div class="item">◎ Ngân sách</div>
+          <div class="item">📊 Báo cáo</div>
+          <div class="spacer"></div>
+          <div class="item">⎋ Đăng xuất</div>
+        </nav>
+        <div class="main">
+          <div class="topbar">
+            <div><h3>Tổng quan tháng 11/2026</h3><div class="sub">Cập nhật lúc 09:12 · 21/11/2026</div></div>
+            <div class="userbox"><span>Xin chào, anhpq</span><span class="avatar"></span></div>
+          </div>
+          <div class="row">
+            <div class="kpi"><div class="lab">Thu nhập</div><div class="val pos">+12.500.000 ₫</div></div>
+            <div class="kpi"><div class="lab">Chi tiêu</div><div class="val neg">−8.320.000 ₫</div></div>
+            <div class="kpi"><div class="lab">Số dư</div><div class="val">+4.180.000 ₫</div></div>
+            <div class="kpi"><div class="lab">Giao dịch</div><div class="val">42</div></div>
+          </div>
+          <div class="notice">⚠ Ngân sách <b>Ăn uống</b> đã dùng 83% (2.490.000 / 3.000.000 ₫) — <span style="text-decoration:underline">xem ngân sách</span></div>
+          <div class="row">
+            <div class="box grow pad">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                <b style="font-size:13px">Thu / chi 6 tháng gần nhất</b><span class="chip">2026</span>
+              </div>
+              <div class="bars">
+                <div class="b" style="height:62%"></div><div class="b exp" style="height:44%"></div>
+                <div class="b" style="height:70%"></div><div class="b exp" style="height:52%"></div>
+                <div class="b" style="height:58%"></div><div class="b exp" style="height:61%"></div>
+                <div class="b" style="height:74%"></div><div class="b exp" style="height:49%"></div>
+                <div class="b" style="height:66%"></div><div class="b exp" style="height:57%"></div>
+                <div class="b" style="height:80%"></div><div class="b exp" style="height:63%"></div>
+              </div>
+              <div class="legend"><span><i class="sw" style="background:#b9cdfb"></i>Thu nhập</span><span><i class="sw" style="background:#9aa2ae"></i>Chi tiêu</span><span style="margin-left:auto">06/2026 → 11/2026</span></div>
+            </div>
+            <div class="box pad" style="flex:0 0 270px">
+              <b style="font-size:13px">Cơ cấu chi tiêu</b>
+              <div class="donut"></div>
+              <div class="legend" style="justify-content:center;flex-wrap:wrap;gap:6px 12px">
+                <span><i class="sw" style="background:#2f6fed"></i>Ăn uống</span>
+                <span><i class="sw" style="background:#6b8fe8"></i>Hoá đơn</span>
+                <span><i class="sw" style="background:#9db4ee"></i>Di chuyển</span>
+                <span><i class="sw" style="background:#c7d4f5"></i>Khác</span>
+              </div>
+            </div>
+          </div>
+          <div class="box">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)">
+              <b style="font-size:13px">Giao dịch gần nhất</b><span style="font-size:12px;color:var(--accent)">Xem tất cả →</span>
+            </div>
+            <table>
+              <tr><th>Ngày</th><th>Danh mục</th><th>Ghi chú</th><th class="right">Số tiền</th></tr>
+              <tr><td>21/11</td><td>Ăn uống</td><td>Cà phê sáng</td><td class="right" style="color:var(--danger)">−45.000 ₫</td></tr>
+              <tr><td>20/11</td><td>Lương</td><td>Lương tháng 11</td><td class="right" style="color:#1e7a45">+12.000.000 ₫</td></tr>
+              <tr><td>20/11</td><td>Di chuyển</td><td>Xăng xe</td><td class="right" style="color:var(--danger)">−120.000 ₫</td></tr>
+              <tr><td>19/11</td><td>Hoá đơn</td><td>Tiền điện</td><td class="right" style="color:var(--danger)">−650.000 ₫</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>Ghi chú</h4>
+      <ol>
+        <li>4 KPI tính bằng aggregate SQL theo tháng hiện tại của user.</li>
+        <li>Biểu đồ lấy dữ liệu từ <code>/api/stats/monthly</code> và <code>/api/stats/by-category</code>.</li>
+        <li>Thông báo ngân sách chỉ hiện khi có ngân sách ≥ 80%.</li>
+        <li>Bảng 5 giao dịch mới nhất, sắp theo <code>occurred_at DESC, id DESC</code>.</li>
+        <li>Sidebar dùng chung trong <code>base.html</code>.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= WF-03 TRANSACTIONS LIST ================= -->
+<section class="screen" id="wf-transactions">
+  <div class="wf-title"><span class="tag">WF-03</span><b>Danh sách giao dịch</b><span>/transactions</span></div>
+  <div class="layout">
+    <div class="canvas">
+      <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">http://127.0.0.1:5000/transactions?from=2026-11-01&amp;to=2026-11-30</span></div>
+      <div class="app">
+        <nav class="side">
+          <div class="brand"><div class="logo">₫</div><span>Quản lý<br>chi tiêu</span></div>
+          <div class="item">▦ Tổng quan</div>
+          <div class="item on">⇄ Giao dịch</div>
+          <div class="item">🏷 Danh mục</div>
+          <div class="item">◎ Ngân sách</div>
+          <div class="item">📊 Báo cáo</div>
+          <div class="spacer"></div>
+          <div class="item">⎋ Đăng xuất</div>
+        </nav>
+        <div class="main">
+          <div class="topbar">
+            <div><h3>Giao dịch</h3><div class="sub">187 giao dịch · Tổng chi tháng 11: 8.320.000 ₫</div></div>
+            <div class="btn">+ Thêm giao dịch</div>
+          </div>
+          <div class="box pad">
+            <div class="row" style="align-items:flex-end;flex-wrap:wrap">
+              <div style="width:130px"><div class="label">Từ ngày</div><div class="input">01/11/2026</div></div>
+              <div style="width:130px"><div class="label">Đến ngày</div><div class="input">30/11/2026</div></div>
+              <div style="width:150px"><div class="label">Danh mục</div><div class="input">Tất cả ▾</div></div>
+              <div style="width:120px"><div class="label">Loại</div><div class="input">Tất cả ▾</div></div>
+              <div class="grow"><div class="label">Từ khoá</div><div class="input">Tìm trong ghi chú…</div></div>
+              <div class="btn">Lọc</div><div class="btn ghost">Xoá lọc</div>
+            </div>
+          </div>
+          <div class="box">
+            <table>
+              <tr><th>Ngày</th><th>Danh mục</th><th>Ghi chú</th><th>Phương thức</th><th class="right">Số tiền</th><th style="width:110px">Thao tác</th></tr>
+              <tr><td>21/11/2026</td><td><span class="chip">Ăn uống</span></td><td>Cà phê sáng</td><td>Tiền mặt</td><td class="right" style="color:var(--danger)">−45.000 ₫</td><td><span style="color:var(--accent)">Sửa</span> · <span style="color:var(--danger)">Xoá</span></td></tr>
+              <tr><td>20/11/2026</td><td><span class="chip">Lương</span></td><td>Lương tháng 11</td><td>Chuyển khoản</td><td class="right" style="color:#1e7a45">+12.000.000 ₫</td><td><span style="color:var(--accent)">Sửa</span> · <span style="color:var(--danger)">Xoá</span></td></tr>
+              <tr><td>20/11/2026</td><td><span class="chip">Di chuyển</span></td><td>Xăng xe</td><td>Tiền mặt</td><td class="right" style="color:var(--danger)">−120.000 ₫</td><td><span style="color:var(--accent)">Sửa</span> · <span style="color:var(--danger)">Xoá</span></td></tr>
+              <tr><td>19/11/2026</td><td><span class="chip">Hoá đơn</span></td><td>Tiền điện</td><td>Ví điện tử</td><td class="right" style="color:var(--danger)">−650.000 ₫</td><td><span style="color:var(--accent)">Sửa</span> · <span style="color:var(--danger)">Xoá</span></td></tr>
+              <tr><td>18/11/2026</td><td><span class="chip">Ăn uống</span></td><td>Đi chợ cuối tuần</td><td>Tiền mặt</td><td class="right" style="color:var(--danger)">−320.000 ₫</td><td><span style="color:var(--accent)">Sửa</span> · <span style="color:var(--danger)">Xoá</span></td></tr>
+              <tr><td>17/11/2026</td><td><span class="chip">Giải trí</span></td><td>Vé xem phim</td><td>Thẻ</td><td class="right" style="color:var(--danger)">−180.000 ₫</td><td><span style="color:var(--accent)">Sửa</span> · <span style="color:var(--danger)">Xoá</span></td></tr>
+            </table>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:12.5px;color:#4b5563">
+              <span class="muted">Hiển thị 1–20 / 187</span>
+              <span style="display:flex;gap:4px">
+                <span class="chip">‹</span><span class="chip on">1</span><span class="chip">2</span><span class="chip">3</span><span class="chip">…</span><span class="chip">10</span><span class="chip">›</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>Ghi chú</h4>
+      <ol>
+        <li>Bộ lọc giữ trạng thái trên URL (query string), chia sẻ được link.</li>
+        <li>Phân trang 20 dòng; luôn kèm bộ lọc hiện tại khi đổi trang.</li>
+        <li>Xoá dùng form POST + CSRF + hộp xác nhận, không dùng link GET.</li>
+        <li>Query luôn có <code>user_id = current_user.id</code>.</li>
+        <li>Không có dữ liệu → empty state "Chưa có giao dịch, thêm ngay".</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= WF-04 TRANSACTION FORM ================= -->
+<section class="screen" id="wf-transaction-form">
+  <div class="wf-title"><span class="tag">WF-04</span><b>Form giao dịch</b><span>/transactions/new · /transactions/&lt;id&gt;/edit</span></div>
+  <div class="layout">
+    <div class="canvas">
+      <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">http://127.0.0.1:5000/transactions/new</span></div>
+      <div class="app">
+        <nav class="side">
+          <div class="brand"><div class="logo">₫</div><span>Quản lý<br>chi tiêu</span></div>
+          <div class="item">▦ Tổng quan</div>
+          <div class="item on">⇄ Giao dịch</div>
+          <div class="item">🏷 Danh mục</div>
+          <div class="item">◎ Ngân sách</div>
+          <div class="item">📊 Báo cáo</div>
+          <div class="spacer"></div>
+          <div class="item">⎋ Đăng xuất</div>
+        </nav>
+        <div class="main">
+          <div class="crumbs">Giao dịch / Thêm mới</div>
+          <div class="topbar"><div><h3>Thêm giao dịch</h3><div class="sub">Điền thông tin bên dưới, dấu * là bắt buộc</div></div></div>
+          <div class="box pad" style="max-width:660px">
+            <div class="label">Loại giao dịch *</div>
+            <div class="seg" style="margin-bottom:14px"><span>Thu nhập</span><span class="on">Chi tiêu</span></div>
+            <div class="row">
+              <div class="grow"><div class="label">Số tiền *</div><div class="input" style="height:44px;font-size:16px;color:#2c333d;font-weight:600">250.000</div><div class="err">Số tiền phải lớn hơn 0.</div></div>
+              <div style="width:190px"><div class="label">Ngày *</div><div class="input">21/11/2026</div></div>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <div class="grow"><div class="label">Danh mục *</div><div class="input">Ăn uống ▾</div></div>
+              <div class="grow"><div class="label">Phương thức</div><div class="input">Tiền mặt ▾</div></div>
+            </div>
+            <div class="label" style="margin-top:12px">Ghi chú</div>
+            <div class="input area">Ví dụ: Ăn trưa với nhóm…</div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+              <div class="btn ghost">Huỷ</div><div class="btn">Lưu giao dịch</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>Ghi chú</h4>
+      <ol>
+        <li>Đổi "Loại" sẽ nạp lại danh sách danh mục tương ứng (thu/chi).</li>
+        <li>Tiền nhập dạng số, lưu <code>Numeric(14,2)</code>, không dùng float.</li>
+        <li>Ngày mặc định hôm nay, không cho chọn ngày tương lai xa (&gt; 1 năm).</li>
+        <li>Lưu xong redirect về danh sách kèm flash "Đã thêm giao dịch".</li>
+        <li>Chế độ sửa dùng cùng template, tiêu đề "Sửa giao dịch".</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= WF-05 BUDGETS ================= -->
+<section class="screen" id="wf-budgets">
+  <div class="wf-title"><span class="tag">WF-05</span><b>Ngân sách</b><span>/budgets?period=2026-11</span></div>
+  <div class="layout">
+    <div class="canvas">
+      <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">http://127.0.0.1:5000/budgets?period=2026-11</span></div>
+      <div class="app">
+        <nav class="side">
+          <div class="brand"><div class="logo">₫</div><span>Quản lý<br>chi tiêu</span></div>
+          <div class="item">▦ Tổng quan</div>
+          <div class="item">⇄ Giao dịch</div>
+          <div class="item">🏷 Danh mục</div>
+          <div class="item on">◎ Ngân sách</div>
+          <div class="item">📊 Báo cáo</div>
+          <div class="spacer"></div>
+          <div class="item">⎋ Đăng xuất</div>
+        </nav>
+        <div class="main">
+          <div class="topbar">
+            <div><h3>Ngân sách tháng 11/2026</h3><div class="sub">Theo dõi hạn mức chi tiêu theo danh mục</div></div>
+            <div style="display:flex;gap:8px;align-items:center"><div class="input" style="width:150px">◀ 11/2026 ▶</div><div class="btn">+ Đặt ngân sách</div></div>
+          </div>
+          <div class="row">
+            <div class="kpi"><div class="lab">Tổng hạn mức</div><div class="val">8.000.000 ₫</div></div>
+            <div class="kpi"><div class="lab">Đã chi</div><div class="val neg">6.150.000 ₫</div></div>
+            <div class="kpi"><div class="lab">Còn lại</div><div class="val">1.850.000 ₫</div></div>
+            <div class="kpi"><div class="lab">Danh mục đặt ngân sách</div><div class="val">5</div></div>
+          </div>
+          <div class="notice">⚠ Có 2 danh mục đã vượt hoặc gần chạm hạn mức — kiểm tra bên dưới.</div>
+          <div class="box">
+            <table>
+              <tr><th>Danh mục</th><th class="right">Hạn mức</th><th class="right">Đã chi</th><th style="width:220px">Tiến độ</th><th class="right" style="width:90px">Còn lại</th><th style="width:90px">Thao tác</th></tr>
+              <tr>
+                <td>Ăn uống</td><td class="right">3.000.000 ₫</td><td class="right">2.490.000 ₫</td>
+                <td><div class="progress"><i class="warn" style="width:83%"></i></div><div style="font-size:11px;color:var(--warn);margin-top:3px">83% · sắp vượt</div></td>
+                <td class="right">510.000 ₫</td><td><span style="color:var(--accent)">Sửa</span></td>
+              </tr>
+              <tr>
+                <td>Hoá đơn</td><td class="right">1.500.000 ₫</td><td class="right">1.500.000 ₫</td>
+                <td><div class="progress"><i class="full" style="width:100%"></i></div><div style="font-size:11px;color:var(--danger);margin-top:3px">100% · đã chạm hạn mức</div></td>
+                <td class="right">0 ₫</td><td><span style="color:var(--accent)">Sửa</span></td>
+              </tr>
+              <tr>
+                <td>Di chuyển</td><td class="right">1.000.000 ₫</td><td class="right">700.000 ₫</td>
+                <td><div class="progress"><i style="width:70%"></i></div><div style="font-size:11px;color:var(--muted);margin-top:3px">70%</div></td>
+                <td class="right">300.000 ₫</td><td><span style="color:var(--accent)">Sửa</span></td>
+              </tr>
+              <tr>
+                <td>Mua sắm</td><td class="right">1.500.000 ₫</td><td class="right">1.000.000 ₫</td>
+                <td><div class="progress"><i style="width:67%"></i></div><div style="font-size:11px;color:var(--muted);margin-top:3px">67%</div></td>
+                <td class="right">500.000 ₫</td><td><span style="color:var(--accent)">Sửa</span></td>
+              </tr>
+              <tr>
+                <td>Giải trí</td><td class="right">1.000.000 ₫</td><td class="right">450.000 ₫</td>
+                <td><div class="progress"><i style="width:45%"></i></div><div style="font-size:11px;color:var(--muted);margin-top:3px">45%</div></td>
+                <td class="right">550.000 ₫</td><td><span style="color:var(--accent)">Sửa</span></td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>Ghi chú</h4>
+      <ol>
+        <li>Mỗi ngân sách gắn <code>(user_id, category_id, period)</code> — duy nhất.</li>
+        <li>Tiến độ = tổng chi danh mục trong tháng / hạn mức.</li>
+        <li>Màu: xanh &lt; 80%, vàng ≥ 80%, đỏ ≥ 100%.</li>
+        <li>Hạn mức ≤ 0 bị từ chối; danh mục không trùng nhau trong cùng tháng.</li>
+        <li>Xoá ngân sách dùng POST + CSRF và có xác nhận.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= WF-06 REPORTS ================= -->
+<section class="screen" id="wf-reports">
+  <div class="wf-title"><span class="tag">WF-06</span><b>Báo cáo</b><span>/reports?from=&amp;to=</span></div>
+  <div class="layout">
+    <div class="canvas">
+      <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">http://127.0.0.1:5000/reports?from=2026-11-01&amp;to=2026-11-30</span></div>
+      <div class="app">
+        <nav class="side">
+          <div class="brand"><div class="logo">₫</div><span>Quản lý<br>chi tiêu</span></div>
+          <div class="item">▦ Tổng quan</div>
+          <div class="item">⇄ Giao dịch</div>
+          <div class="item">🏷 Danh mục</div>
+          <div class="item">◎ Ngân sách</div>
+          <div class="item on">📊 Báo cáo</div>
+          <div class="spacer"></div>
+          <div class="item">⎋ Đăng xuất</div>
+        </nav>
+        <div class="main">
+          <div class="topbar">
+            <div><h3>Báo cáo thu chi</h3><div class="sub">01/11/2026 → 30/11/2026</div></div>
+            <div class="btn ghost">⤓ Xuất Excel</div>
+          </div>
+          <div class="box pad">
+            <div class="row" style="align-items:flex-end">
+              <div style="width:150px"><div class="label">Từ ngày</div><div class="input">01/11/2026</div></div>
+              <div style="width:150px"><div class="label">Đến ngày</div><div class="input">30/11/2026</div></div>
+              <div style="width:170px"><div class="label">Nhóm theo</div><div class="input">Danh mục ▾</div></div>
+              <div class="btn">Xem báo cáo</div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="kpi"><div class="lab">Tổng thu</div><div class="val pos">+12.500.000 ₫</div></div>
+            <div class="kpi"><div class="lab">Tổng chi</div><div class="val neg">−8.320.000 ₫</div></div>
+            <div class="kpi"><div class="lab">Chênh lệch</div><div class="val">+4.180.000 ₫</div></div>
+            <div class="kpi"><div class="lab">Tỷ lệ tiết kiệm</div><div class="val">33,4%</div></div>
+          </div>
+          <div class="row">
+            <div class="box grow pad">
+              <b style="font-size:13px">Chi tiêu theo tháng</b>
+              <div class="bars" style="height:96px;margin-top:8px">
+                <div class="b exp" style="height:40%"></div><div class="b exp" style="height:55%"></div>
+                <div class="b exp" style="height:48%"></div><div class="b exp" style="height:72%"></div>
+                <div class="b exp" style="height:61%"></div><div class="b exp" style="height:84%"></div>
+                <div class="b exp" style="height:58%"></div><div class="b exp" style="height:66%"></div>
+                <div class="b exp" style="height:77%"></div><div class="b exp" style="height:63%"></div>
+                <div class="b exp" style="height:71%"></div><div class="b exp" style="height:80%"></div>
+              </div>
+              <div class="legend"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span><span>09</span><span>10</span><span>11</span><span>12</span></div>
+            </div>
+            <div class="box pad" style="flex:0 0 250px">
+              <b style="font-size:13px">Theo danh mục</b>
+              <div class="donut" style="width:110px;height:110px"></div>
+              <div class="legend" style="justify-content:center;gap:6px 12px;flex-wrap:wrap">
+                <span><i class="sw" style="background:#2f6fed"></i>Ăn uống 34%</span>
+                <span><i class="sw" style="background:#6b8fe8"></i>Hoá đơn 24%</span>
+                <span><i class="sw" style="background:#9db4ee"></i>Khác 42%</span>
+              </div>
+            </div>
+            <div class="box pad" style="flex:0 0 250px">
+              <b style="font-size:13px">Xu hướng theo ngày</b>
+              <svg viewBox="0 0 220 120" width="100%" height="130" style="margin-top:8px">
+                <polyline points="4,92 22,70 40,84 58,48 76,62 94,40 112,74 130,30 148,56 166,22 184,44 214,18"
+                  fill="none" stroke="#2f6fed" stroke-width="2.5"/>
+                <line x1="4" y1="108" x2="214" y2="108" stroke="#c7ccd4"/>
+              </svg>
+              <div class="legend" style="justify-content:space-between"><span>01/11</span><span>30/11</span></div>
+            </div>
+          </div>
+          <div class="box">
+            <div style="padding:10px 14px;border-bottom:1px solid var(--line)"><b style="font-size:13px">Tổng hợp theo danh mục</b></div>
+            <table>
+              <tr><th>Danh mục</th><th class="right">Số giao dịch</th><th class="right">Tổng tiền</th><th class="right">Tỷ trọng</th></tr>
+              <tr><td>Ăn uống</td><td class="right">18</td><td class="right">2.490.000 ₫</td><td class="right">29,9%</td></tr>
+              <tr><td>Hoá đơn</td><td class="right">6</td><td class="right">2.300.000 ₫</td><td class="right">27,6%</td></tr>
+              <tr><td>Di chuyển</td><td class="right">9</td><td class="right">700.000 ₫</td><td class="right">8,4%</td></tr>
+              <tr><td>Mua sắm</td><td class="right">5</td><td class="right">1.000.000 ₫</td><td class="right">12,0%</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>Ghi chú</h4>
+      <ol>
+        <li>Khoảng ngày mặc định: đầu tháng đến hôm nay; validate <code>from ≤ to</code>.</li>
+        <li>Dữ liệu biểu đồ lấy từ API JSON, trang không reload khi đổi bộ lọc (tuỳ chọn).</li>
+        <li>"Xuất Excel" gọi <code>/reports/export.xlsx</code> theo đúng bộ lọc.</li>
+        <li>Tổng tiền tính bằng SQL <code>sum</code>, không cộng vòng lặp.</li>
+        <li>Bảng tổng hợp sắp theo tổng tiền giảm dần.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+</body>
+</html>

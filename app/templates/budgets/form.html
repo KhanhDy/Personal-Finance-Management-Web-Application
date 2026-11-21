@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Sửa ngân sách' if budget else 'Đặt ngân sách' }}{% endblock %}
+{% block page_title %}{{ 'Sửa ngân sách' if budget else 'Đặt ngân sách' }}{% endblock %}
+{% block page_subtitle %}
+<div class="text-muted small">{{ 'Cập nhật hạn mức chi tiêu' if budget else 'Đặt hạn mức chi tiêu theo danh mục hoặc tổng' }}</div>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-6 col-xl-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ form.category_id.label(class="form-label fw-semibold small") }}
+            {{ form.category_id(class="form-select" ~ (" is-invalid" if form.category_id.errors else "")) }}
+            <div class="form-text">Chọn “Ngân sách tổng” nếu muốn giới hạn toàn bộ chi tiêu trong tháng.</div>
+            {% for error in form.category_id.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="row g-3">
+            <div class="col-12 col-sm-5">
+              {{ form.period.label(class="form-label fw-semibold small") }}
+              {{ form.period(class="form-control" ~ (" is-invalid" if form.period.errors else ""), type="month") }}
+              {% for error in form.period.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-12 col-sm-7">
+              {{ form.amount_limit.label(class="form-label fw-semibold small") }}
+              <div class="input-group">
+                {{ form.amount_limit(class="form-control" ~ (" is-invalid" if form.amount_limit.errors else ""), inputmode="decimal", placeholder="0") }}
+                <span class="input-group-text">₫</span>
+              </div>
+              {% for error in form.amount_limit.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 justify-content-end mt-4">
+            <a class="btn btn-outline-secondary" href="{{ url_for('budgets.index', period=form.period.data) }}">Huỷ</a>
+            {{ form.submit(class="btn btn-primary") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

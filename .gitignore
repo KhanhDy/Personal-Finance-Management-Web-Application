@@ -1,0 +1,21 @@
+# Môi trường & bí mật
+.venv/
+.env
+__pycache__/
+*.py[cod]
+
+# CSDL SQLite & file sinh ra khi chạy
+instance/
+*.db
+*.sqlite3
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Test & coverage
+.pytest_cache/
+.coverage
+htmlcov/
