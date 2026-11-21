@@ -339,7 +339,8 @@ Dự phòng: nếu tụt tiến độ, cắt mục 2.2 (nâng cao) trước, **k
 - [x] `README.md` đủ để người khác chạy lại từ đầu.
 - [x] Có tài khoản demo `demo / demo12345` tại `http://127.0.0.1:5000`.
 - [x] Có báo cáo Word + slide 10 trang + ảnh chụp màn hình trong `docs/`.
-- [ ] Có URL demo công khai (đã có `render.yaml`, còn cần tài khoản Render/Railway để deploy).
+- [ ] Có URL demo công khai (cần tài khoản Render/Railway + database MySQL để deploy).
+- [x] Có repo git địa phương với commit ban đầu (`b297331`); chưa push vì chưa có remote.
 - [x] `.gitignore` loại `.venv/`, `instance/`, `.env`.
 - [x] Không hard-code `SECRET_KEY` (lấy từ env, dev sinh ngẫu nhiên), không commit file DB.
 
@@ -356,7 +357,7 @@ Dự phòng: nếu tụt tiến độ, cắt mục 2.2 (nâng cao) trước, **k
 | 4. Báo cáo + biểu đồ + ngân sách | ✅ | 3 API JSON + Chart.js, báo cáo + xuất Excel, ngân sách theo tháng, 72 test pytest |
 | 5. Nâng cao | ✅ | import CSV + tệp mẫu, giao dịch định kỳ (migration `9c1f4d2b7a10`), dark mode; xuất Excel đã xong ở giai đoạn 4 |
 | 6. Kiểm thử đầy đủ | ✅ | 109 test, coverage 93%, gồm test import CSV, định kỳ và CLI |
-| 7. Deploy + báo cáo | 🟡 | README, `wsgi.py`, `Procfile`, `render.yaml`, seed-demo, báo cáo Word + slide xong; còn `git init`/push và tạo URL demo (cần tài khoản deploy) |
+| 7. Deploy + báo cáo | 🟡 | README, `wsgi.py`, `Procfile`, `render.yaml`, seed-demo, báo cáo Word + slide xong; đã `git init` + commit `b297331`; dọn debug trong `run.py`, thêm `cryptography` cho MySQL 8, migrate tự động khi deploy, định dạng tiền trong Excel. Còn: thêm remote/push và tạo URL demo (cần tài khoản deploy) |
 
 Lệnh kiểm tra nhanh:
 
