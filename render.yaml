@@ -8,11 +8,10 @@ services:
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn "wsgi:app" --workers 2 --bind 0.0.0.0:$PORT --access-logfile -
-    preDeployCommand: flask --app wsgi db upgrade
     healthCheckPath: /auth/login
     envVars:
       - key: PYTHON_VERSION
-        value: "3.13"
+        value: "3.13.12"
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL

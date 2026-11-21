@@ -169,13 +169,13 @@ Ngày,Loại,Danh mục,Số tiền,Ghi chú,Phương thức
 
 ## Triển khai (Render / Railway)
 
-`render.yaml` có sẵn cho Render Blueprint: dịch vụ web tự build bằng `requirements.txt`, chạy gunicorn qua `wsgi.py`, pin Python 3.13, tự sinh `SECRET_KEY` và chạy `flask --app wsgi db upgrade` ở bước pre-deploy; bạn chỉ cần khai báo `DATABASE_URL`. URI dạng `mysql://...` được đổi sang driver `mysql+pymysql://` ở `app/config.py`.
+`render.yaml` có sẵn cho Render Blueprint: dịch vụ web tự build bằng `requirements.txt`, chạy gunicorn qua `wsgi.py`, pin Python 3.13.12 và tự sinh `SECRET_KEY`; bạn chỉ cần khai báo `DATABASE_URL`. URI dạng `mysql://...` được đổi sang driver `mysql+pymysql://` ở `app/config.py`.
 
 1. Đưa code lên GitHub (không commit `.env`, `.venv`, file DB).
 2. Tạo MySQL managed database, lấy connection URI.
 3. Tạo Web Service từ `render.yaml` (hoặc tự khai báo build command `pip install -r requirements.txt` và start command trong `render.yaml`/`Procfile`).
 4. Đặt biến môi trường: `SECRET_KEY`, `DATABASE_URL` (hoặc `MYSQL_*`), `FLASK_DEBUG=0`.
-5. Pre-deploy đã chạy migrate; chạy một lần trên server để có dữ liệu demo: `flask --app run.py seed-demo` (hoặc tạo tài khoản riêng).
+5. Chạy một lần trên server (Render Shell): `flask --app run.py db upgrade` rồi `flask --app run.py seed-demo` (hoặc tạo tài khoản riêng). Gói free không hỗ trợ pre-deploy command nên bước migrate này làm thủ công.
 6. Kiểm tra `https://<domain>/auth/login`, đăng nhập tài khoản demo.
 
 > MySQL 8 mặc định dùng `caching_sha2_password`; `requirements.txt` đã có `cryptography` để PyMySQL xác thực được. Nếu dùng MySQL cũ hơn hoặc tài khoản `mysql_native_password` thì không cần thay đổi gì.

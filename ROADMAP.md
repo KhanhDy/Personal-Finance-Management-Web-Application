@@ -357,7 +357,7 @@ Dự phòng: nếu tụt tiến độ, cắt mục 2.2 (nâng cao) trước, **k
 | 4. Báo cáo + biểu đồ + ngân sách | ✅ | 3 API JSON + Chart.js, báo cáo + xuất Excel, ngân sách theo tháng, 72 test pytest |
 | 5. Nâng cao | ✅ | import CSV + tệp mẫu, giao dịch định kỳ (migration `9c1f4d2b7a10`), dark mode; xuất Excel đã xong ở giai đoạn 4 |
 | 6. Kiểm thử đầy đủ | ✅ | 109 test, coverage 93%, gồm test import CSV, định kỳ và CLI |
-| 7. Deploy + báo cáo | 🟡 | README, `wsgi.py`, `Procfile`, `render.yaml`, seed-demo, báo cáo Word + slide xong; đã `git init` + commit `b297331`; dọn debug trong `run.py`, thêm `cryptography` cho MySQL 8, migrate tự động khi deploy, định dạng tiền trong Excel. Còn: thêm remote/push và tạo URL demo (cần tài khoản deploy) |
+| 7. Deploy + báo cáo | 🟡 | README, `wsgi.py`, `Procfile`, `render.yaml`, seed-demo, báo cáo Word + slide xong; đã `git init` + commit `b297331`; dọn debug trong `run.py`, thêm `cryptography` cho MySQL 8, pin Python 3.13.12 trong `render.yaml`, định dạng tiền trong Excel. Còn: thêm remote/push và tạo URL demo (cần tài khoản deploy; migrate trên server làm thủ công vì gói free không có pre-deploy command) |
 
 Lệnh kiểm tra nhanh:
 
