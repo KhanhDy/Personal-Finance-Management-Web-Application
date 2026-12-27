@@ -107,7 +107,7 @@ def create():
             db.session.commit()
             generated = generate_due_transactions(current_user.id)
             flash(
-                "Đã tạo mẫu giao dịch định kỳ."
+                "Đã tạo mẫu giao dịch định kỳ thành công."
                 + (f" Đã sinh {generated} giao dịch đến hạn." if generated else ""),
                 "success",
             )
@@ -132,7 +132,7 @@ def edit(rule_id: int):
             db.session.commit()
             generated = generate_due_transactions(current_user.id)
             flash(
-                "Đã cập nhật mẫu định kỳ."
+                "Đã cập nhật mẫu định kỳ thành công."
                 + (f" Đã sinh {generated} giao dịch đến hạn." if generated else ""),
                 "success",
             )
@@ -148,7 +148,7 @@ def edit(rule_id: int):
 def run():
     generated = generate_due_transactions(current_user.id)
     if generated:
-        flash(f"Đã sinh {generated} giao dịch định kỳ.", "success")
+        flash(f"Đã sinh {generated} giao dịch định kỳ thành công.", "success")
     else:
         flash("Không có kỳ nào đến hạn cần sinh thêm.", "info")
     return redirect(url_for("recurring.index"))
@@ -160,5 +160,8 @@ def delete(rule_id: int):
     rule = own_rule_or_404(rule_id)
     db.session.delete(rule)
     db.session.commit()
-    flash("Đã xoá mẫu định kỳ. Các giao dịch đã sinh vẫn được giữ lại.", "success")
+    flash(
+        "Đã xoá mẫu định kỳ thành công. Các giao dịch đã sinh vẫn được giữ lại.",
+        "success",
+    )
     return redirect(url_for("recurring.index"))

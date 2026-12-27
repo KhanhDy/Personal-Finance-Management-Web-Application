@@ -1,4 +1,5 @@
 # Môi trường & bí mật
+# .gitignore
 .venv/
 .env
 __pycache__/
@@ -19,3 +20,8 @@ Thumbs.db
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Khác
+ROADMAP.md
+env.py
+docs/

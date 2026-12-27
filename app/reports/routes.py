@@ -13,11 +13,10 @@ from sqlalchemy.orm import joinedload
 from ..extensions import db
 from ..models import Transaction
 from ..stats import category_breakdown, monthly_series, totals
-from ..utils import month_shift, parse_date
+from ..utils import month_shift, parse_date, vnd
 from . import bp
 
 XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-VND_FORMAT = '#,##0 "₫"'
 PERCENT_FORMAT = '0.00"%"'
 
 
@@ -109,15 +108,13 @@ def export_xlsx():
     sheet["A3"] = f"Người dùng: {current_user.username}"
 
     sheet["A5"] = "Tổng thu"
-    sheet["B5"] = float(summary["income"])
+    sheet["B5"] = vnd(summary["income"])
     sheet["A6"] = "Tổng chi"
-    sheet["B6"] = float(summary["expense"])
+    sheet["B6"] = vnd(summary["expense"])
     sheet["A7"] = "Chênh lệch"
-    sheet["B7"] = float(summary["balance"])
+    sheet["B7"] = vnd(summary["balance"])
     for cell in ("A5", "A6", "A7"):
         sheet[cell].font = bold
-    for cell in ("B5", "B6", "B7"):
-        sheet[cell].number_format = VND_FORMAT
 
     start_row = 9
     headers = ["Danh mục", "Số giao dịch", "Tổng tiền", "Tỷ trọng (%)"]
@@ -130,10 +127,7 @@ def export_xlsx():
     for offset, row in enumerate(rows, start=1):
         sheet.cell(row=start_row + offset, column=1, value=row["name"])
         sheet.cell(row=start_row + offset, column=2, value=row["count"])
-        total_cell = sheet.cell(
-            row=start_row + offset, column=3, value=float(row["total"])
-        )
-        total_cell.number_format = VND_FORMAT
+        sheet.cell(row=start_row + offset, column=3, value=vnd(row["total"]))
         share_cell = sheet.cell(
             row=start_row + offset, column=4, value=round(row["share"], 2)
         )
@@ -161,10 +155,9 @@ def export_xlsx():
         )
         sheet.cell(row=detail_row + offset, column=4, value=transaction.payment_method)
         sheet.cell(row=detail_row + offset, column=5, value=transaction.note or "")
-        amount_cell = sheet.cell(
-            row=detail_row + offset, column=6, value=float(transaction.amount)
+        sheet.cell(
+            row=detail_row + offset, column=6, value=vnd(transaction.amount)
         )
-        amount_cell.number_format = VND_FORMAT
 
     widths = [22, 14, 16, 14, 36, 16]
     for index, width in enumerate(widths, start=1):

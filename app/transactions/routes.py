@@ -151,7 +151,7 @@ def create():
             )
             db.session.add(transaction)
             db.session.commit()
-            flash("Đã thêm giao dịch.", "success")
+            flash("Đã thêm giao dịch thành công.", "success")
             return redirect(url_for("transactions.index"))
 
     return render_template(
@@ -219,7 +219,7 @@ def edit(transaction_id: int):
             transaction.payment_method = form.payment_method.data
             transaction.note = (form.note.data or "").strip() or None
             db.session.commit()
-            flash("Đã cập nhật giao dịch.", "success")
+            flash("Đã cập nhật giao dịch thành công.", "success")
             return redirect(url_for("transactions.index"))
 
     return render_template(
@@ -237,5 +237,5 @@ def delete(transaction_id: int):
     transaction = own_transaction_or_404(transaction_id)
     db.session.delete(transaction)
     db.session.commit()
-    flash("Đã xoá giao dịch.", "success")
+    flash("Đã xoá giao dịch thành công.", "success")
     return redirect(url_for("transactions.index"))

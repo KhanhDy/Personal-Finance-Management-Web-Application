@@ -160,7 +160,7 @@ def create():
                 )
             )
             db.session.commit()
-            flash("Đã đặt ngân sách.", "success")
+            flash("Đã đặt ngân sách thành công.", "success")
             return redirect(url_for("budgets.index", period=form.period.data))
 
     return render_template(
@@ -192,7 +192,7 @@ def edit(budget_id: int):
             budget.period = form.period.data
             budget.amount_limit = form.amount_limit.data
             db.session.commit()
-            flash("Đã cập nhật ngân sách.", "success")
+            flash("Đã cập nhật ngân sách thành công.", "success")
             return redirect(url_for("budgets.index", period=budget.period))
 
     return render_template(
@@ -207,5 +207,5 @@ def delete(budget_id: int):
     period = budget.period
     db.session.delete(budget)
     db.session.commit()
-    flash("Đã xoá ngân sách.", "success")
+    flash("Đã xoá ngân sách thành công.", "success")
     return redirect(url_for("budgets.index", period=period))

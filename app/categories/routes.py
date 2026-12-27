@@ -69,7 +69,7 @@ def create():
             )
             db.session.add(category)
             db.session.commit()
-            flash(f"Đã thêm danh mục “{name}”.", "success")
+            flash(f"Đã thêm danh mục “{name}” thành công.", "success")
             return redirect(url_for("categories.index"))
 
     return render_template("categories/form.html", form=form, category=None)
@@ -90,7 +90,7 @@ def edit(category_id: int):
             category.icon = form.icon.data
             category.color = form.color.data
             db.session.commit()
-            flash("Đã cập nhật danh mục.", "success")
+            flash("Đã cập nhật danh mục thành công.", "success")
             return redirect(url_for("categories.index"))
 
     return render_template("categories/form.html", form=form, category=category)
@@ -125,6 +125,6 @@ def delete(category_id: int):
     else:
         db.session.delete(category)
         db.session.commit()
-        flash(f"Đã xoá danh mục “{category.name}”.", "success")
+        flash(f"Đã xoá danh mục “{category.name}” thành công.", "success")
 
     return redirect(url_for("categories.index"))

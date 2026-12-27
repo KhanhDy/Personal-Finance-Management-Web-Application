@@ -77,7 +77,7 @@ def login():
             return render_template("auth/login.html", form=form)
 
         login_user(user, remember=form.remember.data)
-        flash(f"Xin chào, {user.username}!", "success")
+        flash(f"Đăng nhập thành công. Xin chào, {user.username}!", "success")
 
         next_page = request.args.get("next")
         if is_safe_next_url(next_page):
@@ -91,7 +91,7 @@ def login():
 @login_required
 def logout():
     logout_user()
-    flash("Bạn đã đăng xuất khỏi hệ thống.", "info")
+    flash("Bạn đã đăng xuất khỏi hệ thống thành công.", "info")
     return redirect(url_for("auth.login"))
 
 

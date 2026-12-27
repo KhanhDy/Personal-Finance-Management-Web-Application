@@ -6,7 +6,6 @@ Flask-Login>=0.6,<1
 email-validator>=2
 SQLAlchemy>=2.0,<3
 PyMySQL>=1.1,<2
-# MySQL 8 dùng caching_sha2_password mặc định; PyMySQL cần cryptography để xác thực.
 cryptography>=42
 python-dotenv>=1
 openpyxl>=3.1,<4

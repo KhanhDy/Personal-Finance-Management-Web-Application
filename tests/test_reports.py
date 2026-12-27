@@ -1,5 +1,8 @@
 from datetime import date
 from decimal import Decimal
+from io import BytesIO
+
+from openpyxl import load_workbook
 
 from app.extensions import db
 from app.models import Transaction
@@ -121,3 +124,8 @@ def test_export_xlsx(auth_client, app, user, category):
     assert "attachment" in response.headers["Content-Disposition"]
     assert response.data[:2] == b"PK"
     assert len(response.data) > 3000
+
+    sheet = load_workbook(BytesIO(response.data)).active
+    assert sheet["B5"].value == "0 ₫"
+    assert sheet["B6"].value == "123.000 ₫"
+    assert sheet["B7"].value == "-123.000 ₫"
