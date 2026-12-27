@@ -1,4 +1,4 @@
-# Ứng dụng web quản lý chi tiêu cá nhân (BTL Lập trình Python)
+# Ứng dụng web quản lý chi tiêu cá nhân
 
 Ứng dụng Flask giúp mỗi người dùng ghi lại thu/chi, đặt ngân sách theo tháng và xem báo cáo trực quan. Dữ liệu của từng tài khoản được tách biệt hoàn toàn (mọi truy vấn đều lọc theo `user_id`).
 
@@ -24,18 +24,18 @@
 
 | Thành phần | Phiên bản / ghi chú |
 |---|---|
-| Hệ điều hành | Windows (lệnh trong README dùng PowerShell), Linux/macOS vẫn chạy được |
-| Python | 3.13 (đã thử với 3.13.12; 3.11+ cũng tương thích) |
-| Cơ sở dữ liệu | MySQL 8 (`utf8mb4`) làm CSDL chính; SQLite in-memory chỉ dùng cho pytest |
-| Công cụ | `pip`, `git`; tài khoản MySQL có quyền `CREATE DATABASE` (nếu chưa tạo schema) |
-| Trình duyệt | Chrome/Edge/Firefox hiện đại (Chart.js 4 + Bootstrap 5 tải từ CDN) |
+| Hệ điều hành | Windows, Linux/macOS compatible |
+| Python | 3.11+ |
+| Cơ sở dữ liệu | MySQL |
+| Công cụ | `pip`, `git` |
+| Trình duyệt | Chrome/Edge/Firefox |
 
 Công nghệ: Python 3.13 · Flask 3 · SQLAlchemy 2 + Flask-SQLAlchemy · Flask-Migrate (Alembic) · Flask-Login · Flask-WTF · PyMySQL · Jinja2 + Bootstrap 5 · Chart.js 4 · openpyxl · pytest. Danh sách đầy đủ nằm trong `requirements.txt`.
 
 ## 3. Cài đặt
 
 ```powershell
-cd D:\Projects\python-tren-lop\btl
+cd ...\Personal-Finance-Management-Web-Application\
 
 # 1. Tạo và kích hoạt môi trường ảo
 py -3.13 -m venv .venv
@@ -131,42 +131,7 @@ Các lệnh hữu ích khác:
 .\.venv\Scripts\python.exe -m flask --app run.py run-recurring     # sinh giao dịch định kỳ đến hạn
 ```
 
-## 6. Ảnh chụp màn hình
-
-Ảnh được chụp với dữ liệu demo, nằm trong `docs/screenshots/`.
-
-| Tổng quan | Danh sách giao dịch |
-|---|---|
-| ![Tổng quan](docs/screenshots/01-dashboard.png) | ![Danh sách giao dịch](docs/screenshots/02-transactions.png) |
-
-| Nhập CSV | Ngân sách |
-|---|---|
-| ![Nhập CSV](docs/screenshots/03-import.png) | ![Ngân sách](docs/screenshots/04-budgets.png) |
-
-| Giao dịch định kỳ | Báo cáo và biểu đồ |
-|---|---|
-| ![Giao dịch định kỳ](docs/screenshots/05-recurring.png) | ![Báo cáo](docs/screenshots/06-reports.png) |
-
-| Dark mode | Form giao dịch |
-|---|---|
-| ![Dark mode](docs/screenshots/07-dark-mode.png) | ![Form giao dịch](docs/screenshots/08-transaction-form.png) |
-
-Báo cáo Word và slide thuyết trình dùng chính các ảnh này:
-
-- `docs/BaoCao_BTL_QuanLyChiTieu.docx` — báo cáo 5 chương (thiết kế, triển khai, kiểm thử…).
-- `docs/Slide_BTL_QuanLyChiTieu.pptx` — slide 10 trang.
-- Sinh lại khi đổi nội dung: `python docs\build_bao_cao.py`, `python docs\build_slide.py`.
-
-## 7. Kiểm thử
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest
-.\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing
-```
-
-Bộ test hiện có **109 test**, độ phủ **93%** (yêu cầu ≥ 60%). Test dùng SQLite in-memory (`TestConfig`) nên không cần MySQL. Các test kiểm tra cả IDOR (sửa/xoá dữ liệu của user khác), ngân sách, import CSV, định kỳ và CLI.
-
-## 8. Cấu trúc chính
+## 6. Cấu trúc chính
 
 ```text
 btl/
@@ -192,7 +157,7 @@ btl/
 └─ docs/                     # wireframe, ảnh chụp, báo cáo, slide
 ```
 
-## 9. Route chính
+## 7. Route chính
 
 | Method | URL | Chức năng |
 |---|---|---|
@@ -211,7 +176,7 @@ btl/
 | GET | `/reports/export.xlsx` | Xuất Excel |
 | GET | `/api/stats/by-category`, `/api/stats/monthly`, `/api/stats/daily` | JSON cho Chart.js |
 
-## 10. Định dạng CSV nhập giao dịch
+## 8. Định dạng CSV nhập giao dịch
 
 Dòng đầu là tiêu đề, chấp nhận tên cột tiếng Việt hoặc tiếng Anh (tải tệp mẫu từ `/transactions/import/template.csv`):
 
@@ -227,7 +192,7 @@ Ngày,Loại,Danh mục,Số tiền,Ghi chú,Phương thức
 - Số tiền: `50.000`, `50000`, `1,250,000` đều được; không dùng `float`.
 - Danh mục phải tồn tại đúng loại thu/chi; dòng lỗi được báo theo số dòng, các dòng hợp lệ vẫn được nhập.
 
-## 11. Triển khai (Render / Railway)
+## 9. Triển khai (Render / Railway)
 
 `render.yaml` có sẵn cho Render Blueprint: dịch vụ web build bằng `requirements.txt`, chạy gunicorn qua `wsgi.py`, pin Python 3.13.12 và tự sinh `SECRET_KEY`; bạn chỉ cần khai báo `DATABASE_URL`.
 
@@ -240,7 +205,7 @@ Ngày,Loại,Danh mục,Số tiền,Ghi chú,Phương thức
 
 > MySQL 8 mặc định dùng `caching_sha2_password`; `requirements.txt` đã có `cryptography` để PyMySQL xác thực được.
 
-## 12. Lưu ý kỹ thuật
+## 10. Lưu ý kỹ thuật
 
 - Tiền lưu bằng `Numeric(14,2)` và xử lý bằng `Decimal`; tổng tính bằng SQL `func.sum`. Mọi giá trị hiển thị (HTML, biểu đồ, Excel) đều dùng một định dạng `1.250.000 ₫`.
 - MySQL 8 trả `OperationalError 3819` khi vi phạm CHECK (không phải `IntegrityError`), nên số tiền luôn được validate ở form trước khi ghi.
